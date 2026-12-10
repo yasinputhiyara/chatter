@@ -5,6 +5,7 @@ import {clerkMiddleware} from "@clerk/express"
 import cors from "cors"
 import fs from "fs"
 import path from "path"
+import job from './lib/cron.js'
 
 
 const app = express()
@@ -33,6 +34,9 @@ if(fs.existsSync(publicDir)){
 app.listen(PORT ,()=>{
     connectDB()
     console.log("Server running on port:",PORT)
+    if(process.env.NODE_ENV !== "production") {
+        job.start()
+    }
 })
 
 
