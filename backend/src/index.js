@@ -2,17 +2,15 @@ import express from 'express'
 import "dotenv/config"
 import { connectDB } from './lib/db.js'
 import {clerkMiddleware} from "@clerk/express"
-import User from "./models/user.model.js";
 import cors from "cors"
 import fs from "fs"
 import path from "path"
 import job from './lib/cron.js'
 import clerkWebhook from './webhooks/clerk.webhook.js'
-import authRoute from './routes/auth.route.js'
 
 
 const app = express()
-const PORT = process.env.PORT || 5000
+const PORT = process.env.PORT
 const FRONTEND_URL = process.env.FRONTEND_URL
 
 const publicDir = path.join(process.cwd(), "public")
@@ -23,8 +21,6 @@ app.use("/api/webhooks/clerk", express.raw({ type: "application/json" }), clerkW
 app.use(express.json())
 app.use(cors({origin:FRONTEND_URL,credentials:true}))
 app.use(clerkMiddleware())
-
-app.use("/api/auth", authRoute)
 
 app.get("/health" , (req, res)=>{
     res.status(200).json({ok:true})
@@ -38,17 +34,13 @@ if(fs.existsSync(publicDir)){
     })
 }
 
-async function startServer() {
-    await connectDB()
-    app.listen(PORT, () => {
-        console.log("Server running on port:", PORT)
-        if (process.env.NODE_ENV !== "production") {
-            job.start()
-        }
-    })
-}
-
-startServer()
+app.listen(PORT ,()=>{
+    connectDB()
+    console.log("Server running on port:",PORT)
+    if(process.env.NODE_ENV !== "production") {
+        job.start()
+    }
+})
 
 
 
